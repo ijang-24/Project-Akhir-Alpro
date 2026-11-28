@@ -68,16 +68,35 @@ function emptyRow(table, text, colspan) {
   return row;
 }
 
-function imageCell(row, src) {
+function previewGambar(src, judul) {
+  return Swal.fire({
+    title: judul || 'Preview Gambar',
+    imageUrl: src,
+    imageAlt: judul || 'Gambar alat',
+    imageWidth: 360,
+    width: 440,
+    showConfirmButton: false,
+    showCloseButton: true,
+    padding: '1rem',
+  });
+}
+
+function imageCell(row, src, judul) {
   const td = row.insertCell();
   td.className = 'px-5 py-3.5';
   if (src) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'block rounded-xl ring-1 ring-slate-200 overflow-hidden transition hover:ring-2 hover:ring-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500';
+    button.title = 'Lihat gambar';
     const img = document.createElement('img');
     img.src = src;
-    img.alt = '';
+    img.alt = judul || '';
     img.loading = 'lazy';
-    img.className = 'h-11 w-11 rounded-xl object-cover ring-1 ring-slate-200';
-    td.append(img);
+    img.className = 'h-11 w-11 object-cover';
+    button.append(img);
+    button.addEventListener('click', () => previewGambar(src, judul));
+    td.append(button);
   } else {
     const box = document.createElement('div');
     box.className = 'h-11 w-11 rounded-xl bg-slate-100 ring-1 ring-slate-200 grid place-items-center text-slate-300';
@@ -148,7 +167,7 @@ async function refreshAlat() {
   for (const item of alat) {
     const row = table.insertRow();
     row.className = 'hover:bg-slate-50/70 transition';
-    imageCell(row, item.gambar);
+    imageCell(row, item.gambar, `${item.kode} — ${item.nama}`);
     cell(row, item.kode, 'font-semibold text-slate-900');
     cell(row, item.nama);
     cell(row, item.stok_tersedia, 'text-right tabular-nums font-medium text-emerald-600');
@@ -167,7 +186,7 @@ async function refreshAlat() {
   for (const item of alat) {
     const row = pinjamTable.insertRow();
     row.className = 'hover:bg-slate-50/70 transition';
-    imageCell(row, item.gambar);
+    imageCell(row, item.gambar, `${item.kode} — ${item.nama}`);
     cell(row, item.kode, 'font-semibold text-slate-900');
     cell(row, item.nama);
     cell(row, item.stok_tersedia, 'text-right tabular-nums font-medium text-emerald-600');
@@ -214,6 +233,11 @@ function wireImageInput() {
   const preview = $('#sw-preview');
   const info = $('#sw-gambar-info');
   const hapus = $('#sw-hapus-gambar');
+  preview.classList.add('cursor-zoom-in');
+  preview.addEventListener('click', () => {
+    if (!preview.src || preview.classList.contains('hidden')) return;
+    previewGambar(preview.src, preview.alt || 'Preview Gambar');
+  });
   file.addEventListener('change', async () => {
     const picked = file.files[0];
     if (!picked) return;
@@ -332,36 +356,57 @@ function modalPinjam() {
       <div class="space-y-3 text-left">
         <label class="block text-sm font-medium text-slate-700">Alat
           <select id="sw-alat" class="swal2-select !mt-1 !w-full !mx-0">${options}</select></label>
-        <label class="block text-sm font-medium text-slate-700">NIM
-          <input id="sw-nim" class="swal2-input !mt-1 !w-full !mx-0" placeholder="00123456"></label>
+        <label class="block text-sm font-medium text-slate-700">Nama peminjam
+          <input id="sw-nama-peminjam" class="swal2-input !mt-1 !w-full !mx-0" placeholder="Nama lengkap"></label>
+        <label class="block text-sm font-medium text-slate-700">Kelas
+          <input id="sw-kelas" class="swal2-input !mt-1 !w-full !mx-0" placeholder="2A Teknik Informatika"></label>
+        <label class="block text-sm font-medium text-slate-700">Jam pinjam
+          <input id="sw-jam-pinjam" class="swal2-input !mt-1 !w-full !mx-0" placeholder="08:00-10:00"></label>
         <label class="block text-sm font-medium text-slate-700">Jumlah
           <input id="sw-jumlah" type="number" min="1" step="1" value="1" class="swal2-input !mt-1 !w-full !mx-0"></label>
       </div>`,
     confirmText: 'Pinjam',
     preConfirm: () => {
-      const nim = $('#sw-nim').value.trim();
+      const nama = $('#sw-nama-peminjam').value.trim();
+      const kelas = $('#sw-kelas').value.trim();
+      const jam = $('#sw-jam-pinjam').value.trim();
       const jumlah = Number($('#sw-jumlah').value);
-      if (!nim) { Swal.showValidationMessage('NIM wajib diisi.'); return false; }
+      if (!nama) { Swal.showValidationMessage('Nama peminjam wajib diisi.'); return false; }
+      if (!kelas) { Swal.showValidationMessage('Kelas wajib diisi.'); return false; }
+      if (!jam) { Swal.showValidationMessage('Jam pinjam wajib diisi (contoh 08:00-10:00).'); return false; }
       if (!Number.isInteger(jumlah) || jumlah < 1) { Swal.showValidationMessage('Jumlah harus bilangan bulat > 0.'); return false; }
-      return { alat_id: Number($('#sw-alat').value), nim, jumlah };
+      return { alat_id: Number($('#sw-alat').value), nama_peminjam: nama, kelas, jam_pinjam: jam, jumlah };
     },
   }).then(async (result) => {
     if (!result.isConfirmed) return;
     try {
       const loan = await api('/api/peminjaman', { method: 'POST', body: JSON.stringify(result.value) });
       sukses(`${loan.nomor_transaksi} dipinjam. Stok tersedia: ${loan.stok_tersedia}.`);
-      await refreshAlat();
+      await refreshAll();
     } catch (error) { gagal(error.message); }
   });
 }
 
-function modalKembali(nomor = '') {
+function modalKembali(transaksi = null) {
+  const nomor = typeof transaksi === 'string' ? transaksi : (transaksi?.nomor_transaksi || '');
+  const info = transaksi && typeof transaksi === 'object'
+    ? `<div class="rounded-xl bg-slate-100 p-3 text-left text-xs text-slate-600 space-y-1">
+         <p><span class="font-semibold text-slate-800">Peminjam:</span> ${transaksi.nama_peminjam || transaksi.nim || '—'}</p>
+         <p><span class="font-semibold text-slate-800">Kelas:</span> ${transaksi.kelas || '—'}</p>
+         <p><span class="font-semibold text-slate-800">Jam pinjam:</span> ${transaksi.jam_pinjam || '—'}</p>
+         <p><span class="font-semibold text-slate-800">Alat:</span> ${transaksi.nama_alat || '—'} (${transaksi.jumlah || 0} unit)</p>
+       </div>`
+    : '';
+  const jamSekarang = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
   inputModal({
     title: 'Proses Pengembalian',
     html: `
       <div class="space-y-3 text-left">
+        ${info}
         <label class="block text-sm font-medium text-slate-700">Nomor transaksi
           <input id="sw-nomor" class="swal2-input !mt-1 !w-full !mx-0" placeholder="P-1" value="${nomor}"></label>
+        <label class="block text-sm font-medium text-slate-700">Jam kembali
+          <input id="sw-jam-kembali" class="swal2-input !mt-1 !w-full !mx-0" value="${jamSekarang}"></label>
         <label class="block text-sm font-medium text-slate-700">Jumlah rusak
           <input id="sw-rusak" type="number" min="0" step="1" value="0" class="swal2-input !mt-1 !w-full !mx-0"></label>
         <p class="text-xs text-slate-500">Periksa seluruh unit sebelum mencatat jumlah rusak.</p>
@@ -370,16 +415,20 @@ function modalKembali(nomor = '') {
     confirmColor: '#059669',
     preConfirm: () => {
       const nomor = $('#sw-nomor').value.trim();
+      const jam = $('#sw-jam-kembali').value.trim();
       const rusak = Number($('#sw-rusak').value);
       if (!/^[Pp]?-?\d+$/.test(nomor)) { Swal.showValidationMessage('Nomor transaksi harus seperti P-1 atau 1.'); return false; }
+      if (!jam) { Swal.showValidationMessage('Jam kembali wajib diisi.'); return false; }
       if (!Number.isInteger(rusak) || rusak < 0) { Swal.showValidationMessage('Jumlah rusak harus bilangan bulat >= 0.'); return false; }
-      return { id: Number(nomor.replace(/^[Pp]-?/, '')), jumlah_rusak: rusak };
+      return { id: Number(nomor.replace(/^[Pp]-?/, '')), jam_kembali: jam, jumlah_rusak: rusak };
     },
   }).then(async (result) => {
     if (!result.isConfirmed) return;
     try {
-      const { id, jumlah_rusak } = result.value;
-      const back = await api(`/api/peminjaman/${id}/pengembalian`, { method: 'POST', body: JSON.stringify({ jumlah_rusak }) });
+      const { id, jam_kembali, jumlah_rusak } = result.value;
+      const back = await api(`/api/peminjaman/${id}/pengembalian`, {
+        method: 'POST', body: JSON.stringify({ jam_kembali, jumlah_rusak }),
+      });
       sukses(`${back.nomor_transaksi} dikembalikan. Tersedia: ${back.stok_tersedia}; rusak: ${back.stok_rusak}.`);
       await Promise.all([refreshAlat(), refreshRiwayat()]);
     } catch (error) { gagal(error.message); }
@@ -396,21 +445,23 @@ async function refreshRiwayat() {
   const table = $('#tabel-riwayat');
   table.replaceChildren();
   if (!daftar.length) {
-    emptyRow(table, 'Belum ada transaksi untuk filter ini.', 9);
+    emptyRow(table, 'Belum ada transaksi untuk filter ini.', 11);
   }
   for (const item of daftar) {
     const row = table.insertRow();
     row.className = 'hover:bg-slate-50/70 transition';
-    cell(row, item.nomor_transaksi, 'font-semibold text-slate-900 tabular-nums');
-    cell(row, item.nim, 'tabular-nums text-slate-600');
+    cell(row, item.nomor_transaksi, 'font-semibold text-slate-900 tabular-nums whitespace-nowrap');
+    cell(row, item.nama_peminjam || item.nim || '—', 'font-medium text-slate-800');
+    cell(row, item.kelas || '—');
     cell(row, item.nama_alat);
+    cell(row, `${item.jam_pinjam || '—'}${item.jam_kembali ? ` → ${item.jam_kembali}` : ''}`, 'text-slate-500 text-xs whitespace-nowrap');
     cell(row, item.jumlah, 'text-right tabular-nums');
     cell(row, tanggal(item.waktu_pinjam), 'text-slate-500 text-xs whitespace-nowrap');
     cell(row, tanggal(item.waktu_kembali), 'text-slate-500 text-xs whitespace-nowrap');
     badgeCell(row, item.status);
     cell(row, item.jumlah_rusak, 'text-right tabular-nums font-medium text-rose-600');
     const actions = actionCell(row);
-    if (item.status === 'DIPINJAM') actions.append(button('Kembalikan', () => modalKembali(item.nomor_transaksi), 'emerald'));
+    if (item.status === 'DIPINJAM') actions.append(button('Kembalikan', () => modalKembali(item), 'emerald'));
   }
 }
 

@@ -12,10 +12,12 @@
   <div class="flex min-h-screen">
 
     <aside class="w-64 shrink-0 bg-slate-900 border-r border-slate-800 hidden md:flex md:flex-col">
-      <div class="px-6 py-6 flex items-center gap-3 border-b border-slate-800">
-        <div class="h-9 w-9 rounded-xl bg-blue-600 text-white grid place-items-center font-bold text-sm">LA</div>
+      <div class="px-6 py-6 flex items-center gap-3 border-b border-white/10">
+        <div class="h-10 w-10 shrink-0 rounded-xl bg-white grid place-items-center overflow-hidden">
+          <img src="/logo-pnj.png" alt="Logo PNJ" class="h-9 w-9 object-contain">
+        </div>
         <div class="leading-tight">
-          <p class="text-sm font-semibold text-white">Lab Praktikum</p>
+          <p class="text-sm font-semibold text-white">Lab Praktikum PNJ</p>
           <p class="text-xs text-slate-400">Peminjaman Alat</p>
         </div>
       </div>
@@ -134,9 +136,9 @@
               </div>
             </div>
             <div class="overflow-x-auto">
-              <table class="w-full min-w-[980px] text-sm text-left">
+              <table class="w-full min-w-[1100px] text-sm text-left">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-                  <tr><th class="px-5 py-3 font-semibold">Nomor</th><th class="px-5 py-3 font-semibold">NIM</th><th class="px-5 py-3 font-semibold">Alat</th><th class="px-5 py-3 font-semibold text-right">Jumlah</th><th class="px-5 py-3 font-semibold">Waktu pinjam</th><th class="px-5 py-3 font-semibold">Waktu kembali</th><th class="px-5 py-3 font-semibold">Status</th><th class="px-5 py-3 font-semibold text-right">Rusak</th><th class="px-5 py-3 font-semibold text-right">Aksi</th></tr>
+                  <tr><th class="px-5 py-3 font-semibold">Nomor</th><th class="px-5 py-3 font-semibold">Nama peminjam</th><th class="px-5 py-3 font-semibold">Kelas</th><th class="px-5 py-3 font-semibold">Alat</th><th class="px-5 py-3 font-semibold">Jam</th><th class="px-5 py-3 font-semibold text-right">Jumlah</th><th class="px-5 py-3 font-semibold">Waktu pinjam</th><th class="px-5 py-3 font-semibold">Waktu kembali</th><th class="px-5 py-3 font-semibold">Status</th><th class="px-5 py-3 font-semibold text-right">Rusak</th><th class="px-5 py-3 font-semibold text-right">Aksi</th></tr>
                 </thead>
                 <tbody id="tabel-riwayat" class="divide-y divide-slate-100"></tbody>
               </table>

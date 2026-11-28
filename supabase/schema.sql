@@ -12,18 +12,29 @@ create table if not exists public.alat (
 create table if not exists public.peminjaman (
     id bigint generated always as identity primary key,
     alat_id bigint not null references public.alat(id) on delete restrict,
-    nim text not null check (length(btrim(nim)) > 0),
+    nama_peminjam text not null check (length(btrim(nama_peminjam)) > 0),
+    kelas text not null check (length(btrim(kelas)) > 0),
+    jam_pinjam text not null check (length(btrim(jam_pinjam)) > 0),
+    nim text,
     jumlah integer not null check (jumlah > 0),
     status text not null default 'DIPINJAM' check (status in ('DIPINJAM', 'DIKEMBALIKAN')),
     waktu_pinjam timestamptz not null default now(),
     waktu_kembali timestamptz,
+    jam_kembali text,
     jumlah_rusak integer not null default 0,
     constraint peminjaman_kembali_valid check (
         jumlah_rusak >= 0 and jumlah_rusak <= jumlah and
-        ((status = 'DIPINJAM' and waktu_kembali is null and jumlah_rusak = 0)
+        ((status = 'DIPINJAM' and waktu_kembali is null and jumlah_rusak = 0 and jam_kembali is null)
         or (status = 'DIKEMBALIKAN' and waktu_kembali is not null))
     )
 );
+
+-- Existing deployments created before the borrower identity changed: add columns and relax nim.
+alter table public.peminjaman add column if not exists nama_peminjam text;
+alter table public.peminjaman add column if not exists kelas text;
+alter table public.peminjaman add column if not exists jam_pinjam text;
+alter table public.peminjaman add column if not exists jam_kembali text;
+alter table public.peminjaman alter column nim drop not null;
 
 create index if not exists peminjaman_alat_id_idx on public.peminjaman(alat_id);
 create index if not exists peminjaman_status_id_idx on public.peminjaman(status, id desc);

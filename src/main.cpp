@@ -30,6 +30,7 @@ int main() {
     crow::SimpleApp app;
     CROW_ROUTE(app, "/")([] { return serve_file("index.html", "text/html; charset=utf-8"); });
     CROW_ROUTE(app, "/app.js")([] { return serve_file("app.js", "text/javascript; charset=utf-8"); });
+    CROW_ROUTE(app, "/logo-pnj.png")([] { return serve_file("logo-pnj.png", "image/png"); });
 
     CROW_ROUTE(app, "/api/alat").methods(crow::HTTPMethod::Get)([] {
         return api([](Database& db) { return json_response(200, daftar_alat(db)); });
