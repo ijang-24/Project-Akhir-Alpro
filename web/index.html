@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Peminjaman Alat Laboratorium</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="/app.js" defer></script>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased">
+  <div class="flex min-h-screen">
+
+    <aside class="w-64 shrink-0 bg-slate-900 border-r border-slate-800 hidden md:flex md:flex-col">
+      <div class="px-6 py-6 flex items-center gap-3 border-b border-slate-800">
+        <div class="h-9 w-9 rounded-xl bg-blue-600 text-white grid place-items-center font-bold text-sm">LA</div>
+        <div class="leading-tight">
+          <p class="text-sm font-semibold text-white">Lab Praktikum</p>
+          <p class="text-xs text-slate-400">Peminjaman Alat</p>
+        </div>
+      </div>
+      <nav id="menu" class="flex-1 p-3 space-y-1" aria-label="Menu utama">
+        <button data-page="alat" class="menu-btn w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition">
+          <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+          Data Alat
+        </button>
+        <button data-page="pinjam" class="menu-btn w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition">
+          <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h8m-8 4h8m-8 4h4M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z"/></svg>
+          Peminjaman
+        </button>
+        <button data-page="riwayat" class="menu-btn w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition">
+          <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Riwayat
+        </button>
+      </nav>
+      <div class="p-4 border-t border-slate-800">
+        <p class="text-xs text-slate-500">Sistem Peminjaman Alat</p>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <header class="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-slate-200">
+        <div class="px-4 md:px-8 py-4 flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <h1 id="judul-halaman" class="text-xl font-bold tracking-tight text-slate-900 truncate">Data Alat</h1>
+            <p id="subjudul-halaman" class="text-sm text-slate-500 truncate">Kelola inventaris alat laboratorium.</p>
+          </div>
+          <nav id="menu-mobile" class="flex gap-1 md:hidden shrink-0" aria-label="Menu utama">
+            <button data-page="alat" class="menu-btn rounded-lg px-2.5 py-1.5 text-xs font-medium">Alat</button>
+            <button data-page="pinjam" class="menu-btn rounded-lg px-2.5 py-1.5 text-xs font-medium">Pinjam</button>
+            <button data-page="riwayat" class="menu-btn rounded-lg px-2.5 py-1.5 text-xs font-medium">Riwayat</button>
+          </nav>
+        </div>
+      </header>
+
+      <main class="flex-1 px-4 md:px-8 py-6 space-y-6 w-full max-w-7xl">
+
+        <section id="page-alat" class="page hidden space-y-6">
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Jenis alat</p>
+              <p id="stat-jenis" class="mt-2 text-3xl font-bold tabular-nums text-slate-900">0</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Unit tersedia</p>
+              <p id="stat-tersedia" class="mt-2 text-3xl font-bold tabular-nums text-emerald-600">0</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5">
+              <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Unit rusak</p>
+              <p id="stat-rusak" class="mt-2 text-3xl font-bold tabular-nums text-rose-600">0</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 flex items-center justify-between gap-3 border-b border-slate-200">
+              <h2 class="font-semibold text-slate-900">Daftar Alat</h2>
+              <button id="tambah-alat" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+                Tambah Alat
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[720px] text-sm text-left">
+                <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                  <tr><th class="px-5 py-3 font-semibold">Gambar</th><th class="px-5 py-3 font-semibold">Kode</th><th class="px-5 py-3 font-semibold">Nama alat</th><th class="px-5 py-3 font-semibold text-right">Tersedia</th><th class="px-5 py-3 font-semibold text-right">Rusak</th><th class="px-5 py-3 font-semibold text-right">Aksi</th></tr>
+                </thead>
+                <tbody id="tabel-alat" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-pinjam" class="page hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 flex items-center justify-between gap-3 border-b border-slate-200">
+              <div>
+                <h2 class="font-semibold text-slate-900">Peminjaman Alat</h2>
+                <p class="text-sm text-slate-500">Satu transaksi untuk satu jenis alat.</p>
+              </div>
+              <button id="tambah-pinjam" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition">
+                <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+                Pinjam Alat
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[720px] text-sm text-left">
+                <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                  <tr><th class="px-5 py-3 font-semibold">Gambar</th><th class="px-5 py-3 font-semibold">Kode</th><th class="px-5 py-3 font-semibold">Nama alat</th><th class="px-5 py-3 font-semibold text-right">Tersedia</th><th class="px-5 py-3 font-semibold text-right">Rusak</th></tr>
+                </thead>
+                <tbody id="tabel-pinjam" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-riwayat" class="page hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200">
+              <div>
+                <h2 class="font-semibold text-slate-900">Riwayat Transaksi</h2>
+                <p class="text-sm text-slate-500">Catat pengembalian dan jumlah unit rusak.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="filter-status" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-blue-500 focus:outline-none">
+                  <option value="SEMUA">Semua status</option>
+                  <option value="DIPINJAM">Dipinjam</option>
+                  <option value="DIKEMBALIKAN">Dikembalikan</option>
+                </select>
+                <button id="tambah-kembali" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 transition">
+                  <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a4 4 0 010 8H8m-5-8l4-4m-4 4l4 4"/></svg>
+                  Proses Pengembalian
+                </button>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full min-w-[980px] text-sm text-left">
+                <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                  <tr><th class="px-5 py-3 font-semibold">Nomor</th><th class="px-5 py-3 font-semibold">NIM</th><th class="px-5 py-3 font-semibold">Alat</th><th class="px-5 py-3 font-semibold text-right">Jumlah</th><th class="px-5 py-3 font-semibold">Waktu pinjam</th><th class="px-5 py-3 font-semibold">Waktu kembali</th><th class="px-5 py-3 font-semibold">Status</th><th class="px-5 py-3 font-semibold text-right">Rusak</th><th class="px-5 py-3 font-semibold text-right">Aksi</th></tr>
+                </thead>
+                <tbody id="tabel-riwayat" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+</body>
+</html>
