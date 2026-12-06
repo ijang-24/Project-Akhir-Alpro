@@ -62,7 +62,7 @@
         </div>
       </header>
 
-      <main class="flex-1 px-4 md:px-8 py-6 space-y-6 w-full max-w-7xl">
+      <main class="flex-1 px-4 md:px-8 py-6 space-y-6 w-full">
 
         <section id="page-alat" class="page hidden space-y-6">
           <div class="grid gap-4 sm:grid-cols-3">
@@ -142,9 +142,20 @@
               </div>
             </div>
             <div class="overflow-x-auto">
-              <table class="w-full min-w-[1100px] text-sm text-left">
+              <table class="w-full min-w-[920px] table-fixed text-sm text-left">
+                <colgroup>
+                  <col class="w-[8%]">
+                  <col class="w-[15%]">
+                  <col class="w-[18%]">
+                  <col class="w-[11%]">
+                  <col class="w-[6%]">
+                  <col class="w-[13%]">
+                  <col class="w-[11%]">
+                  <col class="w-[6%]">
+                  <col class="w-[12%]">
+                </colgroup>
                 <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-                  <tr><th class="px-5 py-3 font-semibold">Nomor</th><th class="px-5 py-3 font-semibold">Nama peminjam</th><th class="px-5 py-3 font-semibold">Kelas</th><th class="px-5 py-3 font-semibold">Alat</th><th class="px-5 py-3 font-semibold">Jam</th><th class="px-5 py-3 font-semibold text-right">Jumlah</th><th class="px-5 py-3 font-semibold">Waktu pinjam</th><th class="px-5 py-3 font-semibold">Waktu kembali</th><th class="px-5 py-3 font-semibold">Status</th><th class="px-5 py-3 font-semibold text-right">Rusak</th><th class="px-5 py-3 font-semibold text-right">Aksi</th></tr>
+                  <tr><th class="px-5 py-3 font-semibold">Nomor</th><th class="px-5 py-3 font-semibold">Peminjam</th><th class="px-5 py-3 font-semibold">Alat</th><th class="px-5 py-3 font-semibold">Jam</th><th class="px-5 py-3 font-semibold text-right">Jumlah</th><th class="px-5 py-3 font-semibold">Waktu</th><th class="px-5 py-3 font-semibold">Status</th><th class="px-5 py-3 font-semibold text-right">Rusak</th><th class="px-5 py-3 font-semibold text-right">Aksi</th></tr>
                 </thead>
                 <tbody id="tabel-riwayat" class="divide-y divide-slate-100"></tbody>
               </table>

@@ -54,8 +54,24 @@ const gagal = (title) => Toast.fire({ icon: 'error', title });
 
 function cell(row, text, extra = '') {
   const td = row.insertCell();
-  td.className = `px-5 py-3.5 text-sm text-slate-700 ${extra}`;
+  td.className = `px-5 py-4 align-top text-sm text-slate-700 ${extra}`;
   td.textContent = text;
+  return td;
+}
+
+function stackedCell(row, primary, secondary = '', primaryClass = '', secondaryClass = 'text-xs text-slate-500') {
+  const td = row.insertCell();
+  td.className = 'px-5 py-4 align-top text-sm text-slate-700';
+  const first = document.createElement('div');
+  first.className = primaryClass;
+  first.textContent = primary;
+  td.append(first);
+  if (secondary) {
+    const second = document.createElement('div');
+    second.className = `mt-0.5 ${secondaryClass}`;
+    second.textContent = secondary;
+    td.append(second);
+  }
   return td;
 }
 
@@ -83,7 +99,7 @@ function previewGambar(src, judul) {
 
 function imageCell(row, src, judul) {
   const td = row.insertCell();
-  td.className = 'px-5 py-3.5';
+  td.className = 'px-5 py-4';
   if (src) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -108,7 +124,7 @@ function imageCell(row, src, judul) {
 
 function badgeCell(row, status) {
   const td = row.insertCell();
-  td.className = 'px-5 py-3.5';
+  td.className = 'px-5 py-4 align-top';
   const span = document.createElement('span');
   const dipinjam = status === 'DIPINJAM';
   span.className = `inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
@@ -120,7 +136,7 @@ function badgeCell(row, status) {
 
 function actionCell(row) {
   const td = row.insertCell();
-  td.className = 'px-5 py-3.5 text-right whitespace-nowrap';
+  td.className = 'px-4 py-4 align-top text-right whitespace-nowrap';
   return td;
 }
 
@@ -445,19 +461,17 @@ async function refreshRiwayat() {
   const table = $('#tabel-riwayat');
   table.replaceChildren();
   if (!daftar.length) {
-    emptyRow(table, 'Belum ada transaksi untuk filter ini.', 11);
+    emptyRow(table, 'Belum ada transaksi untuk filter ini.', 9);
   }
   for (const item of daftar) {
     const row = table.insertRow();
     row.className = 'hover:bg-slate-50/70 transition';
     cell(row, item.nomor_transaksi, 'font-semibold text-slate-900 tabular-nums whitespace-nowrap');
-    cell(row, item.nama_peminjam || item.nim || '—', 'font-medium text-slate-800');
-    cell(row, item.kelas || '—');
+    stackedCell(row, item.nama_peminjam || item.nim || '—', item.kelas ? `Kelas ${item.kelas}` : '', 'font-medium text-slate-800');
     cell(row, item.nama_alat);
-    cell(row, `${item.jam_pinjam || '—'}${item.jam_kembali ? ` → ${item.jam_kembali}` : ''}`, 'text-slate-500 text-xs whitespace-nowrap');
+    stackedCell(row, item.jam_pinjam || '—', item.jam_kembali ? `→ ${item.jam_kembali}` : '');
     cell(row, item.jumlah, 'text-right tabular-nums');
-    cell(row, tanggal(item.waktu_pinjam), 'text-slate-500 text-xs whitespace-nowrap');
-    cell(row, tanggal(item.waktu_kembali), 'text-slate-500 text-xs whitespace-nowrap');
+    stackedCell(row, tanggal(item.waktu_pinjam), item.waktu_kembali ? `Kembali ${tanggal(item.waktu_kembali)}` : 'Belum kembali');
     badgeCell(row, item.status);
     cell(row, item.jumlah_rusak, 'text-right tabular-nums font-medium text-rose-600');
     const actions = actionCell(row);
@@ -474,5 +488,6 @@ $('#tambah-pinjam').addEventListener('click', modalPinjam);
 $('#tambah-kembali').addEventListener('click', () => modalKembali());
 $('#filter-status').addEventListener('change', () => refreshRiwayat().catch((e) => gagal(e.message)));
 for (const btn of $$('.menu-btn')) btn.addEventListener('click', () => showPage(btn.dataset.page));
-showPage('alat');
+const halamanAwal = new URLSearchParams(location.search).get('page');
+showPage(PAGES[halamanAwal] ? halamanAwal : 'alat');
 refreshAll().catch((e) => gagal(e.message));
